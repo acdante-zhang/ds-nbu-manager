@@ -1,28 +1,36 @@
 {
   "name": "projects",
   "version": "1.0.0",
-  "description": "Vanilla TypeScript application with Express + Vite (HTML + CSS + TS + Node API)",
+  "description": "NBU备份可视化管理系统 - React + TypeScript + Ant Design",
   "scripts": {
-    "build": "bash ./scripts/build.sh",
-    "dev": "bash ./scripts/dev.sh",
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview",
     "preinstall": "npx only-allow pnpm",
-    "lint": "eslint",
-    "lint:build": "eslint . --quiet",
-    "lint:style": "stylelint \"src/**/*.css\"",
-    "start": "bash ./scripts/start.sh",
-    "ts-check": "tsc -p tsconfig.json",
-    "validate": "pnpm dlx concurrently --group --names lint-tsc,lint-build,lint-style \"pnpm ts-check\" \"pnpm lint:build\" \"pnpm lint:style\""
+    "ts-check": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . --quiet"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.3.2",
     "@supabase/supabase-js": "2.95.3",
+    "antd": "^6.6.0",
+    "dayjs": "^1.11.22",
     "dotenv": "^17.2.3",
-    "express": "^4.21.2"
+    "echarts": "^6.1.0",
+    "echarts-for-react": "^3.0.6",
+    "express": "^4.21.2",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "react-router-dom": "^7.18.2"
   },
   "devDependencies": {
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.5",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^4.7.0",
     "autoprefixer": "^10.4.20",
-    "coze-coding-dev-sdk": "^0.7.16",
+    "coze-coding-dev-sdk": "^0.7.24",
     "esbuild": "^0.24.2",
     "eslint": "^9",
     "eslint-plugin-import": "^2.32.0",
@@ -35,7 +43,7 @@
     "tsx": "^4.19.2",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8",
-    "vite": "^7.2.4"
+    "vite": "^5.4.21"
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {

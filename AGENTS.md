@@ -1,46 +1,82 @@
-# 项目上下文
+# AGENTS.md - NBU备份可视化管理系统
+
+## 项目概览
+NBU备份可视化管理系统，用于管理Veritas NetBackup 10备份环境（含5240一体机）的企业级Web管理平台。
 
 ## 技术栈
-
-- **核心**: Vite 7, TypeScript, Express
-- **UI**: Tailwind CSS
+- **前端**: React 19 + TypeScript + Ant Design 6 + ECharts 5 + React Router 7
+- **后端**: Python FastAPI + SQLAlchemy + Pydantic（位于 `backend/` 目录）
+- **数据库**: PostgreSQL 15 + Redis 7
+- **认证**: JWT
+- **构建**: Vite 5 + pnpm
 
 ## 目录结构
-
 ```
-├── scripts/            # 构建与启动脚本
-│   ├── build.sh        # 构建脚本
-│   ├── dev.sh          # 开发环境启动脚本
-│   ├── prepare.sh      # 预处理脚本
-│   └── start.sh        # 生产环境启动脚本
-├── server/             # 服务端逻辑
-│   ├── routes/         # API 路由
-│   ├── server.ts       # Express 服务入口
-│   └── vite.ts         # Vite 中间件集成
-├── src/                # 前端源码
-│   ├── index.css       # 全局样式
-│   ├── index.ts        # 客户端入口
-│   └── main.ts         # 主逻辑
-├── index.html          # 入口 HTML
-├── package.json        # 项目依赖管理
-├── tsconfig.json       # TypeScript 配置
-└── vite.config.ts      # Vite 配置
+├── src/                    # 前端源码
+│   ├── main.tsx            # 入口文件
+│   ├── App.tsx             # 路由配置
+│   ├── index.css           # 全局样式
+│   ├── contexts/           # React Context (AuthContext)
+│   ├── services/           # API服务层
+│   ├── mock/               # Mock数据
+│   ├── layouts/            # 布局组件 (MainLayout)
+│   └── pages/              # 页面组件
+│       ├── Login.tsx       # 登录页
+│       ├── Dashboard.tsx   # 仪表盘
+│       ├── JobManagement.tsx    # 备份任务管理
+│       ├── CatalogQuery.tsx     # Catalog查询
+│       ├── ContentManagement.tsx # 备份内容管理
+│       ├── UserManagement.tsx   # 用户管理
+│       ├── RoleManagement.tsx   # 角色管理
+│       ├── AuditLog.tsx         # 审计日志
+│       └── SystemSettings.tsx   # 系统设置
+├── backend/                # 后端Python项目
+│   ├── app/
+│   │   ├── main.py         # FastAPI入口
+│   │   ├── config.py       # 配置
+│   │   ├── database.py     # 数据库连接
+│   │   ├── models/         # SQLAlchemy模型
+│   │   ├── schemas/        # Pydantic模型
+│   │   ├── api/v1/         # API路由
+│   │   ├── core/           # 核心模块(安全/JWT)
+│   │   └── nbu/            # NBU连接器
+│   │       ├── base.py     # 抽象基类
+│   │       ├── rest_api.py # REST API连接器
+│   │       ├── ssh_cli.py  # SSH CLI连接器
+│   │       └── services/mock_data.py # Mock数据
+│   ├── sql/init.sql        # 数据库初始化脚本
+│   └── requirements.txt    # Python依赖
+├── docker-compose.yml      # Docker编排
+└── DESIGN.md               # 设计规范
 ```
 
-## 包管理规范
+## 开发命令
+- `pnpm dev` - 启动前端开发服务器
+- `pnpm build` - 构建生产版本
+- `pnpm ts-check` - TypeScript类型检查
+- `pnpm lint` - ESLint代码检查
 
-**仅允许使用 pnpm** 作为包管理器，**严禁使用 npm 或 yarn**。
-**常用命令**：
-- 安装依赖：`pnpm add <package>`
-- 安装开发依赖：`pnpm add -D <package>`
-- 安装所有依赖：`pnpm install`
-- 移除依赖：`pnpm remove <package>`
+## 预置账号
+| 用户名 | 密码 | 角色 |
+|--------|------|------|
+| admin | admin123 | 系统管理员 |
+| backup_admin | backup123 | 备份管理员 |
+| operator | oper123 | 备份操作员 |
+| auditor | audit123 | 审计员 |
+| user | user123 | 普通用户 |
 
-## 开发规范
+## 权限资源
+- `job:list/detail/cancel/suspend/resume/delete` - 备份任务操作
+- `catalog:query/export` - Catalog查询导出
+- `content:view` - 备份内容查看
+- `system:config` - 系统配置
+- `user:manage` - 用户管理
+- `role:manage` - 角色管理
+- `audit:view` - 审计日志
 
-- 使用 Tailwind CSS 进行样式开发
-
-### 编码规范
-
-- 默认按 TypeScript `strict` 心智写代码；优先复用当前作用域已声明的变量、函数、类型和导入，禁止引用未声明标识符或拼错变量名。
-- 禁止隐式 `any` 和 `as any`；函数参数、返回值、解构项、事件对象、Express `req`/`res`、`catch` 错误在使用前应有明确类型或先完成类型收窄，并清理未使用的变量和导入。
+## 后端部署
+```bash
+cd backend
+cp .env.example .env  # 修改环境变量
+docker-compose up -d  # 启动PostgreSQL + Redis + Backend
+```
