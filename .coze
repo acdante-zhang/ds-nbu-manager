@@ -3,10 +3,12 @@ requires = [ "nodejs-24" ]
 project_type = "web"
 template = "vite"
 version = "0.0.35"
+appliedPatches = [ "vite/validate@0.0.20" ]
 
 [dev]
 build = [ "pnpm", "install" ]
 run = [ "pnpm", "run", "dev" ]
+validate = [ "bash", "./scripts/validate.sh" ]
 
 [deploy]
 build = [ "pnpm", "run", "build" ]

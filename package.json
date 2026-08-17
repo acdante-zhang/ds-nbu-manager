@@ -8,7 +8,9 @@
     "preview": "vite preview",
     "preinstall": "npx only-allow pnpm",
     "ts-check": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint . --quiet"
+    "lint": "eslint . --quiet",
+    "lint:build": "eslint . --quiet",
+    "validate": "pnpm run --parallel '/^(ts-check|lint:build)$/'"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.2",
