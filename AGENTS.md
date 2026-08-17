@@ -1,10 +1,10 @@
-# AGENTS.md - NBU备份可视化管理系统
+# AGENTS.md - DS-NBU备份管理平台
 
 ## 项目概览
-NBU备份可视化管理系统，用于管理Veritas NetBackup 10备份环境（含5240一体机）的企业级Web管理平台。
+DS-NBU备份管理平台，用于管理Veritas NetBackup 10备份环境（含5240一体机）的企业级Web管理平台。
 
 ## 技术栈
-- **前端**: React 19 + TypeScript + Ant Design 6 + ECharts 5 + React Router 7
+- **前端**: React 19 + TypeScript + Ant Design 5 + ECharts 5 + React Router 7
 - **后端**: Python FastAPI + SQLAlchemy + Pydantic（位于 `backend/` 目录）
 - **数据库**: PostgreSQL 15 + Redis 7
 - **认证**: JWT
@@ -26,6 +26,11 @@ NBU备份可视化管理系统，用于管理Veritas NetBackup 10备份环境（
 │       ├── JobManagement.tsx    # 备份任务管理
 │       ├── CatalogQuery.tsx     # Catalog查询
 │       ├── ContentManagement.tsx # 备份内容管理
+│       ├── StorageManagement.tsx # 存储管理
+│       ├── ClientManagement.tsx  # 客户端管理
+│       ├── PolicyManagement.tsx  # 策略管理
+│       ├── AlertCenter.tsx       # 告警中心
+│       ├── ReportCenter.tsx      # 报表中心
 │       ├── UserManagement.tsx   # 用户管理
 │       ├── RoleManagement.tsx   # 角色管理
 │       ├── AuditLog.tsx         # 审计日志
@@ -69,6 +74,11 @@ NBU备份可视化管理系统，用于管理Veritas NetBackup 10备份环境（
 - `job:list/detail/cancel/suspend/resume/delete` - 备份任务操作
 - `catalog:query/export` - Catalog查询导出
 - `content:view` - 备份内容查看
+- `storage:view/manage` - 存储管理
+- `client:view/manage` - 客户端管理
+- `policy:view/manage` - 策略管理
+- `alert:view/manage` - 告警管理
+- `report:view/export` - 报表管理
 - `system:config` - 系统配置
 - `user:manage` - 用户管理
 - `role:manage` - 角色管理

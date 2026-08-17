@@ -32,7 +32,7 @@ export default function Login() {
         <div className="login-logo">
           <SafetyCertificateOutlined style={{ fontSize: 48, color: '#1677ff' }} />
           <Title level={3} style={{ marginTop: 16, marginBottom: 4 }}>
-            NBU备份可视化管理系统
+            DS-NBU备份管理平台
           </Title>
           <Text type="secondary">Veritas NetBackup 10 企业级管理平台</Text>
         </div>

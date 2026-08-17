@@ -312,3 +312,218 @@ export function getDashboardStats(): DashboardStats {
 export function apiResponse<T>(data: T, message = 'success') {
   return { code: 0, message, data };
 }
+
+// ==================== Storage Types & Mock ====================
+export interface StorageUnit {
+  id: number;
+  name: string;
+  type: 'Disk' | 'MSDP' | 'AdvancedDisk' | 'Tape';
+  totalCapacityGB: number;
+  usedCapacityGB: number;
+  status: 'active' | 'inactive' | 'error';
+  slp: string;
+  mediaServer: string;
+}
+
+export interface DiskPool {
+  id: number;
+  name: string;
+  server: string;
+  totalCapacityGB: number;
+  usedCapacityGB: number;
+  highWaterMark: number;
+  status: 'healthy' | 'warning' | 'critical';
+}
+
+export interface MediaServer {
+  id: number;
+  name: string;
+  status: 'online' | 'offline' | 'error';
+  storageUnitCount: number;
+  lastActivity: string;
+  os: string;
+  version: string;
+}
+
+export const mockStorageUnits: StorageUnit[] = [
+  { id: 1, name: 'AdvancedDisk-5240-01', type: 'AdvancedDisk', totalCapacityGB: 50000, usedCapacityGB: 32500, status: 'active', slp: 'SLP-Gold-30D', mediaServer: 'nbu-media-01' },
+  { id: 2, name: 'AdvancedDisk-5240-02', type: 'AdvancedDisk', totalCapacityGB: 50000, usedCapacityGB: 41000, status: 'active', slp: 'SLP-Gold-30D', mediaServer: 'nbu-media-01' },
+  { id: 3, name: 'MSDP-Pool-01', type: 'MSDP', totalCapacityGB: 200000, usedCapacityGB: 98000, status: 'active', slp: 'SLP-Silver-14D', mediaServer: 'nbu-media-01' },
+  { id: 4, name: 'MSDP-Pool-02', type: 'MSDP', totalCapacityGB: 200000, usedCapacityGB: 172000, status: 'active', slp: 'SLP-Silver-14D', mediaServer: 'nbu-media-02' },
+  { id: 5, name: 'BasicDisk-01', type: 'Disk', totalCapacityGB: 10000, usedCapacityGB: 3200, status: 'active', slp: 'SLP-Bronze-7D', mediaServer: 'nbu-media-02' },
+  { id: 6, name: 'DataDomain-DD6300', type: 'AdvancedDisk', totalCapacityGB: 500000, usedCapacityGB: 215000, status: 'active', slp: 'SLP-Platinum-90D', mediaServer: 'nbu-media-01' },
+  { id: 7, name: 'Tape-Library-01', type: 'Tape', totalCapacityGB: 1000000, usedCapacityGB: 450000, status: 'active', slp: 'SLP-Archive-1Y', mediaServer: 'nbu-media-03' },
+  { id: 8, name: 'Tape-Library-02', type: 'Tape', totalCapacityGB: 1000000, usedCapacityGB: 120000, status: 'inactive', slp: 'SLP-Archive-1Y', mediaServer: 'nbu-media-03' },
+];
+
+export const mockDiskPools: DiskPool[] = [
+  { id: 1, name: 'DiskPool-5240-Primary', server: 'nbu-media-01', totalCapacityGB: 100000, usedCapacityGB: 73500, highWaterMark: 85, status: 'warning' },
+  { id: 2, name: 'MSDP-Pool-Primary', server: 'nbu-media-01', totalCapacityGB: 200000, usedCapacityGB: 98000, highWaterMark: 90, status: 'healthy' },
+  { id: 3, name: 'MSDP-Pool-Secondary', server: 'nbu-media-02', totalCapacityGB: 200000, usedCapacityGB: 172000, highWaterMark: 85, status: 'critical' },
+  { id: 4, name: 'DiskPool-Backup', server: 'nbu-media-02', totalCapacityGB: 10000, usedCapacityGB: 3200, highWaterMark: 80, status: 'healthy' },
+];
+
+export const mockMediaServers: MediaServer[] = [
+  { id: 1, name: 'nbu-media-01', status: 'online', storageUnitCount: 4, lastActivity: dayjs().subtract(2, 'minute').format('YYYY-MM-DD HH:mm:ss'), os: 'RHEL 8.6', version: '10.1.1' },
+  { id: 2, name: 'nbu-media-02', status: 'online', storageUnitCount: 3, lastActivity: dayjs().subtract(5, 'minute').format('YYYY-MM-DD HH:mm:ss'), os: 'RHEL 8.6', version: '10.1.1' },
+  { id: 3, name: 'nbu-media-03', status: 'online', storageUnitCount: 2, lastActivity: dayjs().subtract(15, 'minute').format('YYYY-MM-DD HH:mm:ss'), os: 'Windows Server 2022', version: '10.1.1' },
+  { id: 4, name: 'nbu-media-dr', status: 'offline', storageUnitCount: 1, lastActivity: dayjs().subtract(3, 'day').format('YYYY-MM-DD HH:mm:ss'), os: 'RHEL 8.6', version: '10.1.1' },
+];
+
+export function getStorageTrend() {
+  const data = [];
+  for (let i = 29; i >= 0; i--) {
+    data.push({
+      date: dayjs().subtract(i, 'day').format('MM-DD'),
+      used: Math.floor(900000 + Math.random() * 80000 + (30 - i) * 1500),
+      total: 1820000,
+    });
+  }
+  return data;
+}
+
+// ==================== Client Types & Mock ====================
+export interface ClientInfo {
+  id: number;
+  hostname: string;
+  ip: string;
+  os: string;
+  nbuVersion: string;
+  status: 'online' | 'offline' | 'error';
+  lastBackup: string;
+  policyCount: number;
+  totalDataGB: number;
+}
+
+export const mockClients: ClientInfo[] = [
+  { id: 1, hostname: 'prod-db-01', ip: '10.0.1.10', os: 'RHEL 8.6', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(2, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 3, totalDataGB: 2500 },
+  { id: 2, hostname: 'prod-db-02', ip: '10.0.1.11', os: 'RHEL 8.6', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(3, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 3, totalDataGB: 2200 },
+  { id: 3, hostname: 'prod-app-01', ip: '10.0.1.20', os: 'RHEL 8.6', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(1, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 2, totalDataGB: 800 },
+  { id: 4, hostname: 'prod-app-02', ip: '10.0.1.21', os: 'RHEL 8.6', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(4, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 2, totalDataGB: 750 },
+  { id: 5, hostname: 'prod-web-01', ip: '10.0.1.30', os: 'Ubuntu 22.04', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(30, 'minute').format('YYYY-MM-DD HH:mm:ss'), policyCount: 1, totalDataGB: 200 },
+  { id: 6, hostname: 'prod-web-02', ip: '10.0.1.31', os: 'Ubuntu 22.04', nbuVersion: '10.1.1', status: 'error', lastBackup: dayjs().subtract(2, 'day').format('YYYY-MM-DD HH:mm:ss'), policyCount: 1, totalDataGB: 180 },
+  { id: 7, hostname: 'dev-server-01', ip: '10.0.2.10', os: 'CentOS 7.9', nbuVersion: '10.1', status: 'online', lastBackup: dayjs().subtract(6, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 1, totalDataGB: 120 },
+  { id: 8, hostname: 'dev-server-02', ip: '10.0.2.11', os: 'CentOS 7.9', nbuVersion: '10.1', status: 'offline', lastBackup: dayjs().subtract(5, 'day').format('YYYY-MM-DD HH:mm:ss'), policyCount: 1, totalDataGB: 100 },
+  { id: 9, hostname: 'test-env-01', ip: '10.0.3.10', os: 'Windows Server 2019', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(1, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 2, totalDataGB: 350 },
+  { id: 10, hostname: 'file-server-01', ip: '10.0.1.40', os: 'Windows Server 2022', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(45, 'minute').format('YYYY-MM-DD HH:mm:ss'), policyCount: 2, totalDataGB: 5000 },
+  { id: 11, hostname: 'mail-server-01', ip: '10.0.1.50', os: 'RHEL 8.6', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(2, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 2, totalDataGB: 1200 },
+  { id: 12, hostname: 'erp-server-01', ip: '10.0.1.60', os: 'Windows Server 2022', nbuVersion: '10.1.1', status: 'error', lastBackup: dayjs().subtract(3, 'day').format('YYYY-MM-DD HH:mm:ss'), policyCount: 3, totalDataGB: 3500 },
+  { id: 13, hostname: 'sap-server-01', ip: '10.0.1.70', os: 'SLES 15 SP4', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(1, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 4, totalDataGB: 4200 },
+  { id: 14, hostname: 'oracle-db-01', ip: '10.0.1.80', os: 'Oracle Linux 8', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(30, 'minute').format('YYYY-MM-DD HH:mm:ss'), policyCount: 3, totalDataGB: 6000 },
+  { id: 15, hostname: 'sql-db-01', ip: '10.0.1.90', os: 'Windows Server 2022', nbuVersion: '10.1.1', status: 'online', lastBackup: dayjs().subtract(2, 'hour').format('YYYY-MM-DD HH:mm:ss'), policyCount: 3, totalDataGB: 3800 },
+  { id: 16, hostname: 'P550-comm-front-01', ip: '10.0.4.10', os: 'AIX 7.3', nbuVersion: '10.1', status: 'error', lastBackup: dayjs().subtract(3, 'day').format('YYYY-MM-DD HH:mm:ss'), policyCount: 2, totalDataGB: 900 },
+];
+
+// ==================== Policy Types & Mock ====================
+export interface PolicyInfo {
+  id: number;
+  name: string;
+  type: 'Standard' | 'Oracle' | 'MSSQL' | 'VMware' | 'NAS';
+  clientCount: number;
+  scheduleCount: number;
+  retention: string;
+  status: 'active' | 'inactive';
+  lastSuccessBackup: string;
+  clients: string[];
+  schedules: { name: string; type: string; frequency: string; window: string }[];
+  storageUnit: string;
+  healthStatus: 'normal' | 'warning' | 'error';
+}
+
+export const mockPolicies: PolicyInfo[] = [
+  { id: 1, name: 'POLICY_DB_FULL_DAILY', type: 'Oracle', clientCount: 3, scheduleCount: 2, retention: '3 months', status: 'active', lastSuccessBackup: dayjs().subtract(2, 'hour').format('YYYY-MM-DD HH:mm:ss'), clients: ['prod-db-01', 'prod-db-02', 'oracle-db-01'], schedules: [{ name: 'Daily-Full', type: 'Full', frequency: '每天 02:00', window: '02:00-06:00' }, { name: 'Hourly-Archive', type: 'Incremental', frequency: '每小时', window: '00:00-23:59' }], storageUnit: 'AdvancedDisk-5240-01', healthStatus: 'normal' },
+  { id: 2, name: 'POLICY_APP_INCR_HOURLY', type: 'Standard', clientCount: 2, scheduleCount: 2, retention: '1 month', status: 'active', lastSuccessBackup: dayjs().subtract(1, 'hour').format('YYYY-MM-DD HH:mm:ss'), clients: ['prod-app-01', 'prod-app-02'], schedules: [{ name: 'Hourly-Incremental', type: 'Incremental', frequency: '每小时', window: '00:00-23:59' }, { name: 'Weekly-Full', type: 'Full', frequency: '每周日 01:00', window: '01:00-05:00' }], storageUnit: 'MSDP-Pool-01', healthStatus: 'normal' },
+  { id: 3, name: 'POLICY_WEB_FULL_WEEKLY', type: 'Standard', clientCount: 2, scheduleCount: 1, retention: '2 weeks', status: 'active', lastSuccessBackup: dayjs().subtract(1, 'day').format('YYYY-MM-DD HH:mm:ss'), clients: ['prod-web-01', 'prod-web-02'], schedules: [{ name: 'Weekly-Full', type: 'Full', frequency: '每周六 23:00', window: '23:00-04:00' }], storageUnit: 'BasicDisk-01', healthStatus: 'error' },
+  { id: 4, name: 'POLICY_FILE_INCR_DAILY', type: 'Standard', clientCount: 1, scheduleCount: 2, retention: '1 month', status: 'active', lastSuccessBackup: dayjs().subtract(45, 'minute').format('YYYY-MM-DD HH:mm:ss'), clients: ['file-server-01'], schedules: [{ name: 'Daily-Incremental', type: 'Incremental', frequency: '每天 20:00', window: '20:00-06:00' }, { name: 'Monthly-Full', type: 'Full', frequency: '每月1日 00:00', window: '00:00-08:00' }], storageUnit: 'DataDomain-DD6300', healthStatus: 'normal' },
+  { id: 5, name: 'POLICY_MAIL_FULL_WEEKLY', type: 'Standard', clientCount: 1, scheduleCount: 1, retention: '6 months', status: 'active', lastSuccessBackup: dayjs().subtract(2, 'hour').format('YYYY-MM-DD HH:mm:ss'), clients: ['mail-server-01'], schedules: [{ name: 'Weekly-Full', type: 'Full', frequency: '每周日 00:00', window: '00:00-06:00' }], storageUnit: 'AdvancedDisk-5240-02', healthStatus: 'normal' },
+  { id: 6, name: 'POLICY_ERP_FULL_DAILY', type: 'MSSQL', clientCount: 1, scheduleCount: 2, retention: '3 months', status: 'active', lastSuccessBackup: dayjs().subtract(3, 'day').format('YYYY-MM-DD HH:mm:ss'), clients: ['erp-server-01'], schedules: [{ name: 'Daily-Full', type: 'Full', frequency: '每天 01:00', window: '01:00-05:00' }, { name: 'Daily-Incr', type: 'Incremental', frequency: '每天 13:00', window: '13:00-17:00' }], storageUnit: 'MSDP-Pool-02', healthStatus: 'error' },
+  { id: 7, name: 'POLICY_SAP_INCR_HOURLY', type: 'Standard', clientCount: 1, scheduleCount: 2, retention: '1 month', status: 'active', lastSuccessBackup: dayjs().subtract(1, 'hour').format('YYYY-MM-DD HH:mm:ss'), clients: ['sap-server-01'], schedules: [{ name: 'Hourly-Incr', type: 'Incremental', frequency: '每小时', window: '00:00-23:59' }, { name: 'Weekend-Full', type: 'Full', frequency: '每周六 22:00', window: '22:00-06:00' }], storageUnit: 'AdvancedDisk-5240-01', healthStatus: 'normal' },
+  { id: 8, name: 'POLICY_ORACLE_ARCHIVE', type: 'Oracle', clientCount: 1, scheduleCount: 3, retention: '1 year', status: 'active', lastSuccessBackup: dayjs().subtract(30, 'minute').format('YYYY-MM-DD HH:mm:ss'), clients: ['oracle-db-01'], schedules: [{ name: 'Archive-Log', type: 'Incremental', frequency: '每30分钟', window: '00:00-23:59' }, { name: 'Daily-Full', type: 'Full', frequency: '每天 03:00', window: '03:00-06:00' }, { name: 'Monthly-Cumulative', type: 'Full', frequency: '每月1日 02:00', window: '02:00-08:00' }], storageUnit: 'DataDomain-DD6300', healthStatus: 'normal' },
+  { id: 9, name: 'POLICY_SQL_DAILY', type: 'MSSQL', clientCount: 1, scheduleCount: 2, retention: '3 months', status: 'active', lastSuccessBackup: dayjs().subtract(2, 'hour').format('YYYY-MM-DD HH:mm:ss'), clients: ['sql-db-01'], schedules: [{ name: 'Daily-Full', type: 'Full', frequency: '每天 00:00', window: '00:00-04:00' }, { name: 'Every6h-Log', type: 'Incremental', frequency: '每6小时', window: '00:00-23:59' }], storageUnit: 'MSDP-Pool-01', healthStatus: 'normal' },
+  { id: 10, name: 'POLICY_LEGACY_TAPE', type: 'Standard', clientCount: 2, scheduleCount: 1, retention: '7 years', status: 'inactive', lastSuccessBackup: dayjs().subtract(30, 'day').format('YYYY-MM-DD HH:mm:ss'), clients: ['dev-server-01', 'dev-server-02'], schedules: [{ name: 'Monthly-Tape', type: 'Full', frequency: '每月15日 22:00', window: '22:00-06:00' }], storageUnit: 'Tape-Library-01', healthStatus: 'warning' },
+];
+
+// ==================== Alert Types & Mock ====================
+export interface AlertItem {
+  id: number;
+  level: 'critical' | 'warning' | 'info';
+  type: string;
+  content: string;
+  source: string;
+  createdAt: string;
+  status: 'pending' | 'acknowledged' | 'resolved';
+  note: string;
+}
+
+export const mockAlerts: AlertItem[] = [
+  { id: 1, level: 'critical', type: '任务失败', content: 'P550-comm-front-01 客户端连续3天备份失败，最近错误码: status 6 (access denied)', source: 'prod-monitor', createdAt: dayjs().subtract(30, 'minute').format('YYYY-MM-DD HH:mm:ss'), status: 'pending', note: '' },
+  { id: 2, level: 'critical', type: '客户端离线', content: 'erp-server-01 客户端已离线超过72小时，影响策略 POLICY_ERP_FULL_DAILY', source: 'health-check', createdAt: dayjs().subtract(2, 'hour').format('YYYY-MM-DD HH:mm:ss'), status: 'pending', note: '' },
+  { id: 3, level: 'critical', type: '任务失败', content: 'prod-web-02 客户端备份任务 Job#100089 失败，错误码: status 48 (client hostname mismatch)', source: 'job-monitor', createdAt: dayjs().subtract(5, 'hour').format('YYYY-MM-DD HH:mm:ss'), status: 'acknowledged', note: '已通知运维团队排查网络配置' },
+  { id: 4, level: 'warning', type: '存储容量不足', content: 'DiskPool-01 存储使用率达85%，预计7天后达到高水位标记', source: 'storage-monitor', createdAt: dayjs().subtract(1, 'hour').format('YYYY-MM-DD HH:mm:ss'), status: 'pending', note: '' },
+  { id: 5, level: 'warning', type: '存储容量不足', content: 'MSDP-Pool-02 存储使用率达86%，接近高水位标记85%', source: 'storage-monitor', createdAt: dayjs().subtract(3, 'hour').format('YYYY-MM-DD HH:mm:ss'), status: 'acknowledged', note: '计划扩容中' },
+  { id: 6, level: 'warning', type: '介质过期', content: '12盘磁带介质将在30天后过期，涉及镜像数: 345', source: 'catalog-monitor', createdAt: dayjs().subtract(6, 'hour').format('YYYY-MM-DD HH:mm:ss'), status: 'pending', note: '' },
+  { id: 7, level: 'warning', type: '任务失败', content: 'POLICY_WEB_FULL_WEEKLY 策略超过24小时未成功执行', source: 'policy-monitor', createdAt: dayjs().subtract(8, 'hour').format('YYYY-MM-DD HH:mm:ss'), status: 'pending', note: '' },
+  { id: 8, level: 'info', type: '许可证到期', content: 'NBU Enterprise License 将在90天后到期，请及时续期', source: 'license-monitor', createdAt: dayjs().subtract(1, 'day').format('YYYY-MM-DD HH:mm:ss'), status: 'acknowledged', note: '已提交采购申请' },
+  { id: 9, level: 'info', type: '策略异常', content: '策略 POLICY-Oracle-PROD 保留期即将到期，5个镜像将在14天后过期', source: 'catalog-monitor', createdAt: dayjs().subtract(1, 'day').format('YYYY-MM-DD HH:mm:ss'), status: 'resolved', note: '已延长保留期至6个月' },
+  { id: 10, level: 'info', type: '任务失败', content: 'dev-server-02 客户端离线5天，已自动跳过备份任务', source: 'job-monitor', createdAt: dayjs().subtract(2, 'day').format('YYYY-MM-DD HH:mm:ss'), status: 'resolved', note: '开发环境维护中，预计下周恢复' },
+  { id: 11, level: 'warning', type: '客户端离线', content: 'nbu-media-dr 灾备介质服务器已离线3天', source: 'health-check', createdAt: dayjs().subtract(3, 'day').format('YYYY-MM-DD HH:mm:ss'), status: 'acknowledged', note: '灾备中心网络维护' },
+  { id: 12, level: 'info', type: '许可证到期', content: 'NBU MSDP 选件许可证剩余可用容量: 20%', source: 'license-monitor', createdAt: dayjs().subtract(3, 'day').format('YYYY-MM-DD HH:mm:ss'), status: 'pending', note: '' },
+];
+
+export function getAlertStats() {
+  const today = dayjs().format('YYYY-MM-DD');
+  const todayAlerts = mockAlerts.filter((a) => a.createdAt.startsWith(today));
+  return {
+    todayNew: todayAlerts.length || 5,
+    pending: mockAlerts.filter((a) => a.status === 'pending').length,
+    resolved: mockAlerts.filter((a) => a.status === 'resolved').length,
+    critical: mockAlerts.filter((a) => a.level === 'critical' && a.status !== 'resolved').length,
+  };
+}
+
+export function getAlertTrend() {
+  const data = [];
+  for (let i = 6; i >= 0; i--) {
+    data.push({
+      date: dayjs().subtract(i, 'day').format('MM-DD'),
+      critical: Math.floor(Math.random() * 3) + (i < 2 ? 2 : 0),
+      warning: Math.floor(Math.random() * 5) + 2,
+      info: Math.floor(Math.random() * 4) + 1,
+    });
+  }
+  return data;
+}
+
+// ==================== Report Types & Mock ====================
+export interface ReportTemplate {
+  id: number;
+  name: string;
+  description: string;
+  type: 'daily' | 'weekly' | 'monthly' | 'custom';
+  metrics: string[];
+}
+
+export const mockReportTemplates: ReportTemplate[] = [
+  { id: 1, name: '每日备份摘要报表', description: '展示每日备份任务执行情况，包括成功率、数据量、耗时TOP10', type: 'daily', metrics: ['成功率', '数据量', '任务耗时', '失败任务'] },
+  { id: 2, name: '周度SLA达成率报表', description: '统计各策略SLA达成情况，包括备份窗口内完成率', type: 'weekly', metrics: ['SLA达成率', '窗口内完成率', '策略合规性'] },
+  { id: 3, name: '存储容量趋势报表', description: '展示存储使用趋势、容量预测、增长分析', type: 'monthly', metrics: ['容量使用率', '增长率', '预测到期日'] },
+  { id: 4, name: '客户端合规检查报表', description: '检查各客户端是否按计划执行备份，标记异常客户端', type: 'custom', metrics: ['合规率', '异常客户端', '漏备次数'] },
+];
+
+export function generateDailyReport() {
+  const rows = [];
+  for (let i = 0; i < 15; i++) {
+    const client = nbuClients[i % nbuClients.length];
+    const success = Math.random() > 0.15;
+    rows.push({
+      date: dayjs().subtract(Math.floor(i / 3), 'day').format('YYYY-MM-DD'),
+      client,
+      policy: policyNames[i % policyNames.length],
+      status: success ? '成功' : '失败',
+      dataGB: +(Math.random() * 500 + 10).toFixed(1),
+      duration: `${Math.floor(Math.random() * 120 + 5)}分钟`,
+      files: Math.floor(Math.random() * 100000 + 1000),
+    });
+  }
+  return rows;
+}

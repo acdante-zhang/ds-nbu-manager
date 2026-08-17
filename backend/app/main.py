@@ -1,13 +1,14 @@
-"""NBU Backup Management System - FastAPI Application"""
+"""DS-NBU Backup Management Platform - FastAPI Application"""
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.api.v1 import auth, jobs, catalog, users, audit, system
+from app.api.v1 import storage, clients, policies, alerts, reports
 
 app = FastAPI(
-    title=settings.APP_NAME,
+    title="DS-NBU备份管理平台",
     version=settings.APP_VERSION,
-    description="NBU备份可视化管理系统 API - Veritas NetBackup 10",
+    description="DS-NBU备份管理平台 API - Veritas NetBackup 10",
     docs_url="/api/docs",
     redoc_url="/api/redoc",
 )
@@ -29,6 +30,11 @@ app.include_router(catalog.router, prefix=API_PREFIX)
 app.include_router(users.router, prefix=API_PREFIX)
 app.include_router(audit.router, prefix=API_PREFIX)
 app.include_router(system.router, prefix=API_PREFIX)
+app.include_router(storage.router, prefix=API_PREFIX)
+app.include_router(clients.router, prefix=API_PREFIX)
+app.include_router(policies.router, prefix=API_PREFIX)
+app.include_router(alerts.router, prefix=API_PREFIX)
+app.include_router(reports.router, prefix=API_PREFIX)
 
 
 @app.get("/api/health")

@@ -14,6 +14,11 @@ import {
   MenuUnfoldOutlined,
   LogoutOutlined,
   SafetyCertificateOutlined,
+  CloudServerOutlined,
+  DesktopOutlined,
+  FileProtectOutlined,
+  AlertOutlined,
+  BarChartOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -24,6 +29,11 @@ const menuItems = [
   { key: '/jobs', icon: <ScheduleOutlined />, label: '备份任务管理' },
   { key: '/catalog', icon: <SearchOutlined />, label: 'Catalog查询' },
   { key: '/content', icon: <DatabaseOutlined />, label: '备份内容管理' },
+  { key: '/storage', icon: <CloudServerOutlined />, label: '存储管理' },
+  { key: '/clients', icon: <DesktopOutlined />, label: '客户端管理' },
+  { key: '/policies', icon: <FileProtectOutlined />, label: '策略管理' },
+  { key: '/alerts', icon: <AlertOutlined />, label: '告警中心' },
+  { key: '/reports', icon: <BarChartOutlined />, label: '报表中心' },
   {
     key: 'system-group',
     icon: <SettingOutlined />,
@@ -88,7 +98,7 @@ export default function MainLayout() {
           <SafetyCertificateOutlined style={{ fontSize: 24, color: '#1677ff' }} />
           {!collapsed && (
             <span style={{ color: '#fff', fontSize: 16, fontWeight: 600, marginLeft: 10, whiteSpace: 'nowrap' }}>
-              NBU备份管理
+              DS-NBU备份管理平台
             </span>
           )}
         </div>
@@ -129,7 +139,7 @@ export default function MainLayout() {
         </Content>
 
         <Footer className="layout-footer">
-          NBU备份可视化管理系统 v1.0 &copy; 2024 | Powered by Veritas NetBackup 10
+          NBU备份管理平台 v1.0 &copy; 2024 | Powered by Veritas NetBackup 10
         </Footer>
       </Layout>
     </Layout>
